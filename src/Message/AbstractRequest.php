@@ -285,4 +285,43 @@ abstract class AbstractRequest extends \Omnipay\Common\Message\AbstractRequest
     {
         return $this->setParameter('pciDirect', $value);
     }
+
+    /**
+     * Headers for a signed request to Till's REST API (v3): Basic auth for the API user plus the
+     * X-Signature Till checks when request signing is switched on for the connector. The signature is
+     * an HMAC-SHA512 (shared secret) of the method, the SHA-512 of the body, the content type, the
+     * date and the request URI, joined by newlines.
+     *
+     * @param string $method HTTP method, e.g. 'POST' or 'GET'
+     * @param string $body the exact request body ('' when there is none)
+     * @return array
+     * @throws \Exception
+     */
+    protected function buildSignedHeaders(string $method, string $body): array
+    {
+        $url = $this->getEndpoint();
+
+        $timestamp = (new \DateTime('now', new \DateTimeZone('UTC')))->format('D, d M Y H:i:s T');
+
+        $path = parse_url($url, PHP_URL_PATH);
+        $query = parse_url($url, PHP_URL_QUERY);
+        $anchor = parse_url($url, PHP_URL_FRAGMENT);
+
+        $requestUri = $path . ($query ? '?' . $query : '') . ($anchor ? '#' . $anchor : '');
+
+        $contentType = 'application/json';
+
+        $parts = array($method, hash('sha512', $body), $contentType, $timestamp, $requestUri);
+
+        $digest = hash_hmac('sha512', join("\n", $parts), $this->getSecretKey(), true);
+
+        return array(
+            'Date' => $timestamp,
+            'X-Date' => $timestamp,
+            'X-Signature' => base64_encode($digest),
+            'Content-Type' => $contentType,
+            'Accept' => $contentType,
+            'Authorization' => "Basic " . base64_encode($this->getUsername() . ":" . $this->getPassword()),
+        );
+    }
 }

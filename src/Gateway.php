@@ -367,17 +367,6 @@ class Gateway extends AbstractGateway
     }
 
     /**
-     * Get transaction status by merchantTransactionId
-     *
-     * @param array $parameters
-     * @return \Omnipay\TillPayments\Message\TransactionStatusByMerchantTransactionIdRequest
-     */
-    public function getTransactionStatusByMerchantTransactionId(array $parameters = array()): Message\TransactionStatusByMerchantTransactionIdRequest
-    {
-        return $this->createRequest('\Omnipay\TillPayments\Message\TransactionStatusByMerchantTransactionIdRequest', $parameters);
-    }
-
-    /**
      * Accept an incoming notification
      *
      * @param array $parameters

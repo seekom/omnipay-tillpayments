@@ -21,23 +21,6 @@ abstract class AbstractStatusRequest extends AbstractRequest
     /**
      * @return mixed
      */
-    public function getMerchantTransactionId()
-    {
-        return $this->getParameter('merchantTransactionId');
-    }
-
-    /**
-     * @param $value
-     * @return \Omnipay\Common\Message\AbstractRequest
-     */
-    public function setMerchantTransactionId($value)
-    {
-        return $this->setParameter('merchantTransactionId', $value);
-    }
-
-    /**
-     * @return mixed
-     */
     public function getUuid()
     {
         return $this->getParameter('uuid');
@@ -71,36 +54,15 @@ abstract class AbstractStatusRequest extends AbstractRequest
      */
     public function sendData($data)
     {
-        $jsonBody = json_encode($data);
-
-        // This request uses the REST endpoint and requires the JSON content type header
+        // Status lookups are a GET with no body (the transaction is identified in the URL); they are signed
+        // like every other request, so they keep working when Till enforces request signing.
         $httpResponse = $this->httpClient->request('GET', $this->getEndpoint(), [
             'http_errors' => false,
-            'headers' => $this->buildHeaders($jsonBody),
-            'body' => $jsonBody,
+            'headers' => $this->buildSignedHeaders('GET', ''),
             'curl' => $this->getProxyConfig()
         ]);
 
         return $this->response = new TransactionStatusResponse($this, json_decode($httpResponse->getBody()->getContents(), true));
-    }
-
-    /**
-     * Generate additional headers that are used when sending Till Payments
-     *
-     * @return array
-     * @throws \Exception
-     */
-    protected function buildHeaders()
-    {
-        $contentType = 'application/json';
-
-        $headers = array(
-            'Content-Type' => $contentType,
-            'Accept' => $contentType,
-            'Authorization' => "Basic " . base64_encode($this->getUsername() . ":" . $this->getPassword()),
-        );
-
-        return $headers;
     }
 
     /**
