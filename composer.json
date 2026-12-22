@@ -36,7 +36,7 @@
         "guzzlehttp/guzzle": "^7.0"
     },
     "require-dev": {
-        "omnipay/tests": "^3"
+        "phpunit/phpunit": "^9.5"
     },
     "extra": {
         "branch-alias": {

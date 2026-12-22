@@ -8,7 +8,6 @@ namespace Omnipay\TillPayments;
 use GuzzleHttp\Client;
 use GuzzleHttp\ClientInterface;
 use Omnipay\Common\AbstractGateway;
-use Omnipay\Common\Helper;
 
 /**
  * Till Payments Gateway
@@ -248,19 +247,6 @@ class Gateway extends AbstractGateway
     }
 
     /**
-     * @param string $password
-     *
-     * @return string
-     */
-    private function hashPassword(string $password): string
-    {
-        for ($i = 0; $i < 10; $i++) {
-            $password = sha1($password);
-        }
-        return $password;
-    }
-
-    /**
      * Create a purchase request
      * (which is called debit in their API)
      *
@@ -364,17 +350,6 @@ class Gateway extends AbstractGateway
     public function getTransactionStatusByUuid(array $parameters = array()): Message\TransactionStatusByUuidRequest
     {
         return $this->createRequest('\Omnipay\TillPayments\Message\TransactionStatusByUuidRequest', $parameters);
-    }
-
-    /**
-     * Get transaction status by merchantTransactionId
-     *
-     * @param array $parameters
-     * @return \Omnipay\TillPayments\Message\TransactionStatusByMerchantTransactionIdRequest
-     */
-    public function getTransactionStatusByMerchantTransactionId(array $parameters = array()): Message\TransactionStatusByMerchantTransactionIdRequest
-    {
-        return $this->createRequest('\Omnipay\TillPayments\Message\TransactionStatusByMerchantTransactionIdRequest', $parameters);
     }
 
     /**
