@@ -5,9 +5,6 @@
 
 namespace Omnipay\TillPayments\Message;
 
-use Omnipay\Common\CreditCard;
-use Omnipay\TillPayments\Customer;
-
 /**
  * Till Abstract Status Request
  *

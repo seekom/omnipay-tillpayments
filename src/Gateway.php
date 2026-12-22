@@ -8,7 +8,6 @@ namespace Omnipay\TillPayments;
 use GuzzleHttp\Client;
 use GuzzleHttp\ClientInterface;
 use Omnipay\Common\AbstractGateway;
-use Omnipay\Common\Helper;
 
 /**
  * Till Payments Gateway
@@ -245,19 +244,6 @@ class Gateway extends AbstractGateway
     public function setPciDirect(bool $value): Gateway
     {
         return $this->setParameter('pciDirect', $value);
-    }
-
-    /**
-     * @param string $password
-     *
-     * @return string
-     */
-    private function hashPassword(string $password): string
-    {
-        for ($i = 0; $i < 10; $i++) {
-            $password = sha1($password);
-        }
-        return $password;
     }
 
     /**
